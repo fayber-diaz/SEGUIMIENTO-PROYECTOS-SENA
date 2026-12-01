@@ -34,15 +34,14 @@ export default function Configuracion() {
 
       {mensaje && (
         <div style={styles.successBanner}>
-          <CheckCircle2 size={18} />
+          <CheckCircle2 size={16} />
           <span>{mensaje}</span>
         </div>
       )}
 
       <form onSubmit={handleGuardar} style={styles.stack}>
-        {/* Perfil de Usuario */}
         <section className="panel">
-          <h2 style={styles.sectionTitle}>Perfil de Usuario</h2>
+          <h2 style={styles.sectionTitle}>Perfil de usuario</h2>
           <div style={styles.profileGrid}>
             <div style={styles.avatarCol}>
               <div style={styles.bigAvatar}>
@@ -51,10 +50,10 @@ export default function Configuracion() {
               <button
                 type="button"
                 onClick={() => setMensaje('Avatar actualizado.')}
-                className="btn-green"
-                style={{ fontSize: '0.82rem', padding: '0.4rem 0.8rem' }}
+                className="btn-outline"
+                style={{ fontSize: '12px', padding: '5px 10px' }}
               >
-                Cambiar Foto
+                Cambiar foto
               </button>
             </div>
 
@@ -83,23 +82,22 @@ export default function Configuracion() {
                   type="text"
                   value={usuario.rol || 'Aprendiz'}
                   disabled
-                  style={{ ...styles.input, opacity: 0.65, cursor: 'not-allowed' }}
+                  style={{ ...styles.input, opacity: 0.55, cursor: 'not-allowed' }}
                 />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Ajustes de Ficha y Equipos */}
         <section className="panel">
-          <h2 style={styles.sectionTitle}>Ajustes de la Ficha y Equipos</h2>
+          <h2 style={styles.sectionTitle}>Ajustes de la ficha y equipos</h2>
           <div style={styles.twoCol}>
             <div>
               <label style={styles.label}>Ficha activa</label>
               <select
                 value={ficha}
                 onChange={(e) => setFicha(e.target.value)}
-                style={styles.input}
+                style={styles.select}
               >
                 <option value="3413988 - ADSO">3413988 - ADSO</option>
                 <option value="2994102 - ADSO">2994102 - ADSO</option>
@@ -128,12 +126,11 @@ export default function Configuracion() {
           </div>
         </section>
 
-        {/* Integración IA + Preferencias */}
         <div style={styles.twoCol}>
           <section className="panel">
             <h2 style={styles.sectionTitle}>Integración de IA (API)</h2>
             <label style={styles.label}>Clave de API (Gemini / OpenAI)</label>
-            <div style={{ display: 'flex', gap: '0.6rem', marginBottom: '0.85rem' }}>
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
               <input
                 type="password"
                 value={apiKey}
@@ -145,7 +142,7 @@ export default function Configuracion() {
                 onClick={() => setMensaje('Clave de API guardada.')}
                 className="btn-orange"
               >
-                <Key size={15} />
+                <Key size={14} />
                 <span>Guardar</span>
               </button>
             </div>
@@ -154,7 +151,7 @@ export default function Configuracion() {
             <select
               value={modeloIA}
               onChange={(e) => setModeloIA(e.target.value)}
-              style={styles.input}
+              style={styles.select}
             >
               <option value="Gemini 2.5 Flash (Recomendado)">
                 Gemini 2.5 Flash (Recomendado)
@@ -181,17 +178,16 @@ export default function Configuracion() {
                   checked={modoOscuro}
                   onChange={(e) => setModoOscuro(e.target.checked)}
                 />
-                <span>Modo Oscuro</span>
+                <span>Modo oscuro</span>
               </label>
             </div>
           </section>
         </div>
 
-        {/* Botones finales */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button type="submit" className="btn-green">
-            <Save size={17} />
-            <span>Guardar Cambios</span>
+            <Save size={15} />
+            <span>Guardar cambios</span>
           </button>
         </div>
       </form>
@@ -200,19 +196,20 @@ export default function Configuracion() {
 }
 
 const styles = {
-  headerBlock: { marginBottom: '1.5rem' },
-  pageTitle: { fontSize: '1.8rem', fontWeight: 700, color: '#f8fafc', marginBottom: '0.25rem' },
-  pageSub: { color: '#94a3b8', fontSize: '0.92rem' },
-  stack: { display: 'flex', flexDirection: 'column', gap: '1.25rem' },
-  sectionTitle: { fontSize: '1.1rem', fontWeight: 600, color: '#f8fafc', marginBottom: '1rem' },
-  profileGrid: { display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'center' },
-  avatarCol: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' },
-  bigAvatar: { width: '74px', height: '74px', borderRadius: '50%', background: '#2a3441', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem', fontWeight: 700, border: '3px solid #78be20' },
-  fieldsGrid: { flex: 1, minWidth: '260px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem' },
-  twoCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' },
-  label: { display: 'block', fontSize: '0.84rem', color: '#94a3b8', marginBottom: '0.35rem' },
-  input: { width: '100%', padding: '0.65rem 0.85rem', borderRadius: '6px', border: '1px solid #2a3441', background: '#0f1722', color: '#f8fafc', fontSize: '0.92rem' },
-  toggleList: { display: 'flex', flexDirection: 'column', gap: '0.85rem', justifyContent: 'center' },
-  toggleRow: { display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#cbd5e1', fontSize: '0.92rem', cursor: 'pointer' },
-  successBanner: { display: 'flex', alignItems: 'center', gap: '0.6rem', background: 'rgba(120, 190, 32, 0.15)', border: '1px solid #78be20', color: '#d9f99d', padding: '0.8rem 1rem', borderRadius: '8px', marginBottom: '1.25rem', fontSize: '0.9rem' },
+  headerBlock: { marginBottom: '24px' },
+  pageTitle: { fontSize: '28px', fontWeight: 500, color: '#ffffff', letterSpacing: '-0.022em', marginBottom: '4px' },
+  pageSub: { color: '#8a8f98', fontSize: '14px' },
+  stack: { display: 'flex', flexDirection: 'column', gap: '16px' },
+  sectionTitle: { fontSize: '15px', fontWeight: 500, color: '#ffffff', marginBottom: '16px' },
+  profileGrid: { display: 'flex', gap: '24px', flexWrap: 'wrap', alignItems: 'center' },
+  avatarCol: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' },
+  bigAvatar: { width: '64px', height: '64px', borderRadius: '9999px', backgroundColor: '#161718', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', fontWeight: 500, border: '1px solid #23252a' },
+  fieldsGrid: { flex: 1, minWidth: '260px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' },
+  twoCol: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' },
+  label: { display: 'block', fontSize: '12px', color: '#8a8f98', marginBottom: '6px' },
+  input: { width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)', color: '#d0d6e0', fontSize: '14px' },
+  select: { width: '100%', padding: '9px 12px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.08)', backgroundColor: '#161718', color: '#d0d6e0', fontSize: '14px' },
+  toggleList: { display: 'flex', flexDirection: 'column', gap: '12px', justifyContent: 'center' },
+  toggleRow: { display: 'flex', alignItems: 'center', gap: '10px', color: '#d0d6e0', fontSize: '13px', cursor: 'pointer' },
+  successBanner: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(39, 166, 68, 0.12)', border: '1px solid rgba(39, 166, 68, 0.35)', color: '#86efac', padding: '10px 14px', borderRadius: '6px', marginBottom: '16px', fontSize: '13px' },
 };

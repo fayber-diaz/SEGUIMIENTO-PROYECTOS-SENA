@@ -10,7 +10,8 @@ const MIEMBROS_INICIALES = [
     cargo: 'Líder de Proyecto / Full-Stack',
     correo: 'diazfayber27@sena.edu.co',
     badge: 'Líder',
-    badgeColor: '#f2741f',
+    badgeBg: 'rgba(39, 166, 68, 0.14)',
+    badgeColor: '#4ade80',
   },
   {
     id: 2,
@@ -18,7 +19,8 @@ const MIEMBROS_INICIALES = [
     cargo: 'Desarrollador Frontend',
     correo: 'usuario@sena.edu.co',
     badge: 'Desarrollador',
-    badgeColor: '#475569',
+    badgeBg: 'rgba(99, 102, 241, 0.14)',
+    badgeColor: '#a5b4fc',
   },
   {
     id: 3,
@@ -26,7 +28,8 @@ const MIEMBROS_INICIALES = [
     cargo: 'Desarrollador Backend',
     correo: 'smesa@sena.edu.co',
     badge: 'Desarrollador',
-    badgeColor: '#475569',
+    badgeBg: 'rgba(99, 102, 241, 0.14)',
+    badgeColor: '#a5b4fc',
   },
   {
     id: 4,
@@ -34,7 +37,8 @@ const MIEMBROS_INICIALES = [
     cargo: 'Diseñadora UI/UX',
     correo: 'ctorres@sena.edu.co',
     badge: 'Diseñador',
-    badgeColor: '#7c3aed',
+    badgeBg: 'rgba(139, 92, 246, 0.14)',
+    badgeColor: '#c4b5fd',
   },
 ];
 
@@ -45,7 +49,6 @@ export default function MiEquipo() {
 
   return (
     <Layout title="Mi Equipo">
-      {/* Encabezado */}
       <div style={styles.headerRow}>
         <div>
           <h1 style={styles.pageTitle}>Mi Equipo — Ficha 3413988</h1>
@@ -54,25 +57,21 @@ export default function MiEquipo() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <button
-            onClick={() => navigate('/register')}
-            className="btn-green"
-          >
-            <UserPlus size={17} />
-            <span>Registrar Aprendiz</span>
-          </button>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button
             onClick={() => alert('Módulo de creación de equipos disponible para Instructores.')}
-            className="btn-orange"
+            className="btn-outline"
           >
-            <Users size={17} />
-            <span>Crear Equipo</span>
+            <Users size={15} />
+            <span>Crear equipo</span>
+          </button>
+          <button onClick={() => navigate('/register')} className="btn-green">
+            <UserPlus size={16} />
+            <span>Registrar aprendiz</span>
           </button>
         </div>
       </div>
 
-      {/* Selector de equipo */}
       <div style={styles.selectorBar}>
         <select
           value={equipoSeleccionado}
@@ -88,7 +87,6 @@ export default function MiEquipo() {
         </select>
       </div>
 
-      {/* Tarjetas de integrantes */}
       <div style={styles.grid}>
         {miembros.map((m) => (
           <div key={m.id} style={styles.memberCard}>
@@ -100,7 +98,8 @@ export default function MiEquipo() {
               <span
                 style={{
                   ...styles.badge,
-                  backgroundColor: m.badgeColor,
+                  backgroundColor: m.badgeBg,
+                  color: m.badgeColor,
                 }}
               >
                 {m.badge}
@@ -112,7 +111,7 @@ export default function MiEquipo() {
                 {m.nombre.charAt(0).toUpperCase()}
               </div>
               <div style={styles.emailRow}>
-                <Mail size={14} color="#94a3b8" />
+                <Mail size={13} color="#62666d" />
                 <span>{m.correo}</span>
               </div>
             </div>
@@ -123,15 +122,15 @@ export default function MiEquipo() {
                 className="btn-outline"
                 style={{ flex: 1, justifyContent: 'center' }}
               >
-                Ver Perfil
+                Ver perfil
               </button>
               <button
                 onClick={() => navigate('/configuracion')}
                 className="btn-outline"
                 title="Editar"
-                style={{ padding: '0.5rem 0.7rem', borderColor: '#f2741f', color: '#f2741f' }}
+                style={{ padding: '8px 10px' }}
               >
-                <Edit3 size={16} />
+                <Edit3 size={14} />
               </button>
             </div>
           </div>
@@ -142,19 +141,19 @@ export default function MiEquipo() {
 }
 
 const styles = {
-  headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' },
-  pageTitle: { fontSize: '1.8rem', fontWeight: 700, color: '#f8fafc', marginBottom: '0.25rem' },
-  pageSub: { color: '#94a3b8', fontSize: '0.92rem' },
-  selectorBar: { marginBottom: '1.5rem' },
-  select: { width: '100%', background: '#161e29', color: '#f8fafc', border: '1px solid #2a3441', padding: '0.85rem 1rem', borderRadius: '8px', fontSize: '0.95rem', fontWeight: 500 },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' },
-  memberCard: { background: '#161e29', border: '1px solid #2a3441', borderRadius: '10px', padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem' },
-  cardTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' },
-  memberName: { margin: 0, fontSize: '1.1rem', fontWeight: 600, color: '#f8fafc' },
-  memberRole: { margin: '0.2rem 0 0', fontSize: '0.85rem', color: '#94a3b8' },
-  badge: { color: '#ffffff', fontSize: '0.75rem', fontWeight: 600, padding: '0.2rem 0.65rem', borderRadius: '6px', whiteSpace: 'nowrap' },
-  memberInfo: { display: 'flex', alignItems: 'center', gap: '0.85rem' },
-  avatar: { width: '44px', height: '44px', borderRadius: '50%', background: '#2a3441', color: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '1.1rem', border: '2px solid #78be20' },
-  emailRow: { display: 'flex', alignItems: 'center', gap: '0.45rem', color: '#cbd5e1', fontSize: '0.88rem', wordBreak: 'break-all' },
-  cardActions: { display: 'flex', gap: '0.6rem', marginTop: '0.25rem' },
+  headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' },
+  pageTitle: { fontSize: '28px', fontWeight: 500, color: '#ffffff', letterSpacing: '-0.022em', marginBottom: '4px' },
+  pageSub: { color: '#8a8f98', fontSize: '14px' },
+  selectorBar: { marginBottom: '20px' },
+  select: { width: '100%', backgroundColor: '#0f1011', color: '#d0d6e0', border: '1px solid #23252a', padding: '10px 14px', borderRadius: '6px', fontSize: '14px' },
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' },
+  memberCard: { backgroundColor: '#0f1011', boxShadow: 'rgb(35, 37, 42) 0px 0px 0px 1px inset', borderRadius: '12px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' },
+  cardTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' },
+  memberName: { margin: 0, fontSize: '16px', fontWeight: 500, color: '#ffffff' },
+  memberRole: { margin: '3px 0 0', fontSize: '13px', color: '#8a8f98' },
+  badge: { fontSize: '11px', fontWeight: 400, padding: '2px 8px', borderRadius: '4px', whiteSpace: 'nowrap' },
+  memberInfo: { display: 'flex', alignItems: 'center', gap: '12px' },
+  avatar: { width: '36px', height: '36px', borderRadius: '9999px', backgroundColor: '#161718', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 500, fontSize: '14px', border: '1px solid #23252a', flexShrink: 0 },
+  emailRow: { display: 'flex', alignItems: 'center', gap: '6px', color: '#8a8f98', fontSize: '13px', wordBreak: 'break-all' },
+  cardActions: { display: 'flex', gap: '8px', paddingTop: '12px', borderTop: '1px solid #23252a' },
 };

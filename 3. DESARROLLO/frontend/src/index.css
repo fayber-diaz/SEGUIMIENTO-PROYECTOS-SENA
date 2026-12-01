@@ -1,16 +1,37 @@
 :root {
-  --bg-main: #0d1520;
-  --bg-sidebar: #202428;
-  --bg-card: #161e29;
-  --bg-input: #0f1722;
-  --border-subtle: #2a3441;
-  --sena-green: #78be20;
-  --sena-green-hover: #65a318;
-  --sena-orange: #f2741f;
-  --sena-orange-hover: #d96214;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --danger: #ef4444;
+  /* Colors */
+  --color-void: #08090a;
+  --color-carbon: #0f1011;
+  --color-obsidian: #161718;
+  --color-graphite: #23252a;
+  --color-smoke: #383b3f;
+  --color-ash: #62666d;
+  --color-fog: #8a8f98;
+  --color-mist: #d0d6e0;
+  --color-bone: #e5e5e6;
+  --color-paper: #ffffff;
+  --color-acid-lime: #e4f222;
+  --color-pulse-green: #27a644;
+  --color-coral-red: #eb5757;
+  --color-signal-teal: #02b8cc;
+  --color-iris-violet: #6366f1;
+  --color-lavender: #8b5cf6;
+
+  /* Typography */
+  --font-inter-variable: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-berkeley-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii */
+  --radius-sm: 2px;
+  --radius-badges: 4px;
+  --radius-md: 6px;
+  --radius-cards: 12px;
+  --radius-pills: 9999px;
+
+  /* Shadows */
+  --shadow-sm: rgba(0, 0, 0, 0.4) 0px 2px 4px 0px;
+  --shadow-subtle: rgb(35, 37, 42) 0px 0px 0px 1px inset;
+  --shadow-cta: rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) 0px 3px 2px 0px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px, rgba(0, 0, 0, 0.08) 0px 0px 1px 0px;
 }
 
 * {
@@ -20,25 +41,36 @@
 }
 
 body {
-  background-color: var(--bg-main);
-  color: var(--text-primary);
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--color-void);
+  color: var(--color-mist);
+  font-family: var(--font-inter-variable);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+  font-feature-settings: "cv01" on, "ss03" on, "zero" on;
   -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  color: var(--color-paper);
+  font-weight: 500;
+  letter-spacing: -0.022em;
 }
 
 /* Layout principal con Sidebar fija */
 .app-layout {
   display: flex;
   min-height: 100vh;
+  background-color: var(--color-void);
 }
 
 .sidebar {
-  width: 260px;
-  background-color: var(--bg-sidebar);
-  border-right: 1px solid var(--border-subtle);
+  width: 248px;
+  background-color: var(--color-carbon);
+  border-right: 1px solid var(--color-graphite);
   display: flex;
   flex-direction: column;
-  padding: 1.25rem 1rem;
+  padding: 16px 12px;
   position: fixed;
   top: 0;
   bottom: 0;
@@ -48,139 +80,171 @@ body {
 
 .main-wrapper {
   flex: 1;
-  margin-left: 260px;
+  margin-left: 248px;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  background-color: var(--color-void);
 }
 
 .topbar {
-  height: 60px;
-  background-color: #19202a;
-  border-bottom: 1px solid var(--border-subtle);
+  height: 56px;
+  background-color: var(--color-void);
+  border-bottom: 1px solid var(--color-graphite);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2rem;
-  font-size: 1.1rem;
-  font-weight: 600;
+  padding: 0 32px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-paper);
 }
 
 .main-content {
-  padding: 2rem;
-  max-width: 1280px;
+  padding: 32px;
+  max-width: 1200px;
   width: 100%;
+  margin: 0 auto;
 }
 
-/* Botones reutilizables */
+/* Acción Principal (Acid Lime — única acción cromática) */
 .btn-green {
-  background-color: var(--sena-green);
-  color: #ffffff;
+  background-color: var(--color-acid-lime);
+  color: var(--color-void);
   border: none;
-  padding: 0.55rem 1.1rem;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 0.9rem;
+  padding: 9px 16px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-inter-variable);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: -0.011em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  transition: background 0.15s ease;
+  gap: 8px;
+  box-shadow: var(--shadow-cta);
+  transition: opacity 0.15s ease, transform 0.1s ease;
 }
 .btn-green:hover {
-  background-color: var(--sena-green-hover);
+  opacity: 0.9;
 }
 
+/* Acción Secundaria (Neutral Ghost/Surface) */
 .btn-orange {
-  background-color: var(--sena-orange);
-  color: #ffffff;
-  border: none;
-  padding: 0.55rem 1.1rem;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 0.9rem;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--color-mist);
+  border: 1px solid var(--color-graphite);
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-inter-variable);
+  font-weight: 400;
+  font-size: 13px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  transition: background 0.15s ease;
+  gap: 8px;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 .btn-orange:hover {
-  background-color: var(--sena-orange-hover);
+  border-color: var(--color-smoke);
+  background-color: var(--color-obsidian);
+  color: var(--color-paper);
 }
 
+/* Ghost / Outline Button */
 .btn-outline {
   background: transparent;
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  font-weight: 500;
-  font-size: 0.85rem;
+  color: var(--color-mist);
+  border: 1px solid var(--color-graphite);
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-inter-variable);
+  font-weight: 400;
+  font-size: 13px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 6px;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 .btn-outline:hover {
-  border-color: var(--sena-green);
-  color: var(--sena-green);
+  border-color: var(--color-smoke);
+  color: var(--color-paper);
 }
 
-/* Tarjetas KPI con borde verde */
+/* Tarjetas KPI — Carbon + borde hairline Graphite */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.25rem;
-  margin-bottom: 2rem;
+  gap: 16px;
+  margin-bottom: 32px;
 }
 
 .kpi-card {
-  background-color: var(--bg-card);
-  border: 1.5px solid var(--sena-green);
-  border-radius: 10px;
-  padding: 1.25rem 1.5rem;
+  background-color: var(--color-carbon);
+  box-shadow: var(--shadow-subtle);
+  border-radius: var(--radius-cards);
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 120px;
+  min-height: 116px;
 }
 
-/* Paneles y tablas */
+/* Paneles principales */
 .panel {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  padding: 1.5rem;
+  background-color: var(--color-carbon);
+  box-shadow: var(--shadow-subtle);
+  border-radius: var(--radius-cards);
+  padding: 24px;
 }
 
+/* Tablas minimalistas */
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 1rem;
+  margin-top: 12px;
 }
 
 .data-table th {
   text-align: left;
-  color: var(--text-secondary);
-  font-weight: 500;
-  font-size: 0.85rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--border-subtle);
+  color: var(--color-ash);
+  font-weight: 400;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-graphite);
 }
 
 .data-table td {
-  padding: 1rem;
-  border-bottom: 1px solid #1f2937;
-  font-size: 0.92rem;
+  padding: 14px;
+  border-bottom: 1px solid rgba(35, 37, 42, 0.6);
+  font-size: 14px;
+  color: var(--color-mist);
 }
 
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Badges estilo Linear (4px radius) */
 .badge-green {
-  background-color: rgba(120, 190, 32, 0.2);
-  color: #9be142;
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  background-color: rgba(39, 166, 68, 0.14);
+  color: #4ade80;
+  border: 1px solid rgba(39, 166, 68, 0.3);
+  padding: 2px 8px;
+  border-radius: var(--radius-badges);
+  font-size: 12px;
+  font-weight: 400;
   display: inline-block;
+}
+
+/* Inputs y selects globales */
+input, textarea, select {
+  font-family: var(--font-inter-variable);
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--color-mist) !important;
 }

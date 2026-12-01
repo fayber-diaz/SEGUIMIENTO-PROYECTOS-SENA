@@ -20,7 +20,6 @@ export default function Evidencias() {
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
 
-  // Modal subir evidencia
   const [mostrarModal, setMostrarModal] = useState(false);
   const [tareaId, setTareaId] = useState('');
   const [tipo, setTipo] = useState('PDF');
@@ -101,10 +100,9 @@ export default function Evidencias() {
         </p>
       </div>
 
-      {/* Barra de búsqueda + Botón Subir */}
       <div style={styles.toolbar}>
         <div style={styles.searchBox}>
-          <Search size={17} color="#94a3b8" />
+          <Search size={15} color="#62666d" />
           <input
             type="text"
             placeholder="Buscar evidencia o tarea..."
@@ -114,35 +112,31 @@ export default function Evidencias() {
           />
         </div>
 
-        <button
-          onClick={() => setMostrarModal(true)}
-          className="btn-green"
-        >
-          <Upload size={17} />
-          <span>Subir Evidencia</span>
+        <button onClick={() => setMostrarModal(true)} className="btn-green">
+          <Upload size={15} />
+          <span>Subir evidencia</span>
         </button>
       </div>
 
       {error && (
         <div style={styles.errorBanner}>
-          <AlertCircle size={18} />
+          <AlertCircle size={16} />
           <span>{error}</span>
         </div>
       )}
       {mensaje && (
         <div style={styles.successBanner}>
-          <CheckCircle2 size={18} />
+          <CheckCircle2 size={16} />
           <span>{mensaje}</span>
         </div>
       )}
 
-      {/* Tabla de evidencias */}
       <section className="panel">
         {cargando ? (
           <p style={styles.muted}>Cargando evidencias...</p>
         ) : evidenciasFiltradas.length === 0 ? (
           <p style={styles.muted}>
-            No se encontraron evidencias registradas. Usa "+ Subir Evidencia" para cargar la primera.
+            No se encontraron evidencias registradas. Usa "Subir evidencia" para cargar la primera.
           </p>
         ) : (
           <div style={{ overflowX: 'auto' }}>
@@ -160,24 +154,20 @@ export default function Evidencias() {
                 {evidenciasFiltradas.map((ev) => (
                   <tr key={ev.id}>
                     <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         {ev.tipo === 'Enlace GitHub' ? (
-                          <LinkIcon size={18} color="#78be20" />
+                          <LinkIcon size={16} color="#02b8cc" />
                         ) : (
-                          <FileText size={18} color="#ef4444" />
+                          <FileText size={16} color="#8a8f98" />
                         )}
                         <div>
-                          <div style={{ fontWeight: 600, color: '#f8fafc', maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {ev.url_archivo}
-                          </div>
-                          <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
-                            Tipo: {ev.tipo}
-                          </div>
+                          <div style={styles.urlText}>{ev.url_archivo}</div>
+                          <div style={styles.typeMeta}>{ev.tipo}</div>
                         </div>
                       </div>
                     </td>
-                    <td style={{ color: '#cbd5e1' }}>{getNombreTarea(ev.tarea_id)}</td>
-                    <td style={{ color: '#cbd5e1' }}>{usuario.nombre || 'Aprendiz'}</td>
+                    <td style={{ color: '#d0d6e0' }}>{getNombreTarea(ev.tarea_id)}</td>
+                    <td style={{ color: '#8a8f98' }}>{usuario.nombre || 'Aprendiz'}</td>
                     <td>
                       <span className="badge-green">Registrado</span>
                     </td>
@@ -186,11 +176,11 @@ export default function Evidencias() {
                         href={ev.url_archivo}
                         target="_blank"
                         rel="noreferrer"
-                        className="btn-green"
-                        style={{ textDecoration: 'none', padding: '0.4rem 0.85rem', fontSize: '0.82rem' }}
+                        className="btn-outline"
+                        style={{ textDecoration: 'none', padding: '5px 10px', fontSize: '12px' }}
                       >
-                        <ExternalLink size={14} />
-                        <span>Ver</span>
+                        <ExternalLink size={13} />
+                        <span>Abrir</span>
                       </a>
                     </td>
                   </tr>
@@ -201,14 +191,13 @@ export default function Evidencias() {
         )}
       </section>
 
-      {/* Modal Subir Evidencia */}
       {mostrarModal && (
         <div style={styles.modalOverlay}>
           <div style={styles.modal}>
             <div style={styles.modalHeader}>
-              <h3 style={{ margin: 0, color: '#f8fafc' }}>Subir Nueva Evidencia</h3>
+              <h3 style={{ fontSize: '16px', fontWeight: 500 }}>Subir nueva evidencia</h3>
               <button onClick={() => setMostrarModal(false)} style={styles.closeBtn}>
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
@@ -217,7 +206,7 @@ export default function Evidencias() {
               <select
                 value={tareaId}
                 onChange={(e) => setTareaId(e.target.value)}
-                style={styles.input}
+                style={styles.selectModal}
                 required
               >
                 {tareas.map((t) => (
@@ -231,7 +220,7 @@ export default function Evidencias() {
               <select
                 value={tipo}
                 onChange={(e) => setTipo(e.target.value)}
-                style={styles.input}
+                style={styles.selectModal}
               >
                 <option value="PDF">PDF</option>
                 <option value="Enlace GitHub">Enlace GitHub</option>
@@ -258,7 +247,7 @@ export default function Evidencias() {
                   Cancelar
                 </button>
                 <button type="submit" className="btn-green">
-                  Guardar Evidencia
+                  Guardar evidencia
                 </button>
               </div>
             </form>
@@ -270,21 +259,24 @@ export default function Evidencias() {
 }
 
 const styles = {
-  headerBlock: { marginBottom: '1.25rem' },
-  pageTitle: { fontSize: '1.8rem', fontWeight: 700, color: '#f8fafc', marginBottom: '0.25rem' },
-  pageSub: { color: '#94a3b8', fontSize: '0.92rem' },
-  toolbar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.5rem' },
-  searchBox: { display: 'flex', alignItems: 'center', gap: '0.6rem', background: '#161e29', border: '1px solid #2a3441', borderRadius: '8px', padding: '0.55rem 0.9rem', flex: 1, maxWidth: '380px' },
-  searchInput: { background: 'transparent', border: 'none', color: '#f8fafc', outline: 'none', width: '100%', fontSize: '0.92rem' },
-  errorBanner: { display: 'flex', alignItems: 'center', gap: '0.6rem', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #ef4444', color: '#fecaca', padding: '0.8rem 1rem', borderRadius: '8px', marginBottom: '1.25rem', fontSize: '0.9rem' },
-  successBanner: { display: 'flex', alignItems: 'center', gap: '0.6rem', background: 'rgba(120, 190, 32, 0.15)', border: '1px solid #78be20', color: '#d9f99d', padding: '0.8rem 1rem', borderRadius: '8px', marginBottom: '1.25rem', fontSize: '0.9rem' },
-  muted: { color: '#94a3b8' },
-  modalOverlay: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '1rem', zIndex: 50 },
-  modal: { background: '#161e29', border: '1px solid #2a3441', borderRadius: '12px', padding: '1.5rem', width: '100%', maxWidth: '440px' },
-  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' },
-  closeBtn: { background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer' },
-  form: { display: 'flex', flexDirection: 'column', gap: '0.7rem' },
-  label: { fontSize: '0.85rem', color: '#cbd5e1', fontWeight: 500 },
-  input: { width: '100%', padding: '0.65rem', borderRadius: '6px', border: '1px solid #2a3441', background: '#0f1722', color: '#f8fafc', fontFamily: 'inherit', fontSize: '0.9rem' },
-  modalFooter: { display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' },
+  headerBlock: { marginBottom: '20px' },
+  pageTitle: { fontSize: '28px', fontWeight: 500, color: '#ffffff', letterSpacing: '-0.022em', marginBottom: '4px' },
+  pageSub: { color: '#8a8f98', fontSize: '14px' },
+  toolbar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '24px' },
+  searchBox: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '6px', padding: '8px 12px', flex: 1, maxWidth: '360px' },
+  searchInput: { background: 'transparent', border: 'none', color: '#d0d6e0', outline: 'none', width: '100%', fontSize: '13px' },
+  urlText: { fontWeight: 500, color: '#ffffff', maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '13px' },
+  typeMeta: { fontFamily: 'var(--font-berkeley-mono)', fontSize: '11px', color: '#62666d', marginTop: '2px' },
+  errorBanner: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(235, 87, 87, 0.12)', border: '1px solid rgba(235, 87, 87, 0.35)', color: '#f8a5a5', padding: '10px 14px', borderRadius: '6px', marginBottom: '16px', fontSize: '13px' },
+  successBanner: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(39, 166, 68, 0.12)', border: '1px solid rgba(39, 166, 68, 0.35)', color: '#86efac', padding: '10px 14px', borderRadius: '6px', marginBottom: '16px', fontSize: '13px' },
+  muted: { color: '#62666d', fontSize: '14px' },
+  modalOverlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(8, 9, 10, 0.8)', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '16px', zIndex: 50 },
+  modal: { backgroundColor: '#0f1011', boxShadow: 'rgb(35, 37, 42) 0px 0px 0px 1px inset', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '420px' },
+  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' },
+  closeBtn: { background: 'transparent', border: 'none', color: '#8a8f98', cursor: 'pointer' },
+  form: { display: 'flex', flexDirection: 'column', gap: '10px' },
+  label: { fontSize: '12px', color: '#8a8f98' },
+  input: { width: '100%', padding: '10px 12px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)', color: '#d0d6e0', fontSize: '14px' },
+  selectModal: { width: '100%', padding: '10px 12px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.08)', backgroundColor: '#161718', color: '#d0d6e0', fontSize: '14px' },
+  modalFooter: { display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' },
 };

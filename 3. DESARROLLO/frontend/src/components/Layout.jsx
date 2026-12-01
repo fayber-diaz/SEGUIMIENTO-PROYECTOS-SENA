@@ -15,12 +15,12 @@ export default function Layout({ title, children }) {
   const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
 
   const menuItems = [
-    { path: '/dashboard', label: '1. Dashboard', icon: LayoutDashboard },
-    { path: '/equipo', label: '2. Mi Equipo', icon: Users },
-    { path: '/proyecto/1', label: '3. Tablero Kanban', icon: Kanban },
-    { path: '/evidencias', label: '4. Evidencias', icon: FileText },
-    { path: '/asistente-ia', label: '5. Asistente IA', icon: Sparkles },
-    { path: '/configuracion', label: '6. Configuración', icon: Settings },
+    { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/equipo', label: 'Mi Equipo', icon: Users },
+    { path: '/proyecto/1', label: 'Tablero Kanban', icon: Kanban },
+    { path: '/evidencias', label: 'Evidencias', icon: FileText },
+    { path: '/asistente-ia', label: 'Asistente IA', icon: Sparkles },
+    { path: '/configuracion', label: 'Configuración', icon: Settings },
   ];
 
   const cerrarSesion = () => {
@@ -31,25 +31,24 @@ export default function Layout({ title, children }) {
 
   return (
     <div className="app-layout">
-      {/* Barra Lateral */}
       <aside className="sidebar">
-        {/* Logo SENA */}
+        {/* Marca */}
         <div style={styles.brand}>
-          <div style={styles.logoCircle}>
-            <GraduationCap size={24} color="#78be20" />
+          <div style={styles.logoBox}>
+            <GraduationCap size={18} color="#08090a" />
           </div>
           <div>
-            <div style={styles.brandTitle}>Seguimiento de</div>
-            <div style={styles.brandSub}>Proyectos de Aprendices</div>
+            <div style={styles.brandTitle}>SENA Tracker</div>
+            <div style={styles.brandSub}>Proyectos ADSO</div>
           </div>
         </div>
 
-        {/* Perfil del Usuario */}
+        {/* Perfil compacto */}
         <div style={styles.profile}>
           <div style={styles.avatar}>
             {(usuario.nombre || 'U').charAt(0).toUpperCase()}
           </div>
-          <div>
+          <div style={{ overflow: 'hidden' }}>
             <div style={styles.userName}>{usuario.nombre || 'Usuario SENA'}</div>
             <div style={styles.userRole}>{usuario.rol || 'Aprendiz'}</div>
           </div>
@@ -57,7 +56,7 @@ export default function Layout({ title, children }) {
 
         <hr style={styles.divider} />
 
-        {/* Menú de 6 módulos */}
+        {/* Navegación */}
         <nav style={styles.nav}>
           {menuItems.map((item) => {
             const Icon = item.icon;
@@ -67,32 +66,29 @@ export default function Layout({ title, children }) {
                 to={item.path}
                 style={({ isActive }) => ({
                   ...styles.navItem,
-                  backgroundColor: isActive ? '#78be20' : 'transparent',
-                  color: isActive ? '#ffffff' : '#cbd5e1',
-                  fontWeight: isActive ? 600 : 400,
+                  backgroundColor: isActive ? 'rgba(255, 255, 255, 0.06)' : 'transparent',
+                  color: isActive ? '#ffffff' : '#8a8f98',
+                  borderLeft: isActive ? '2px solid #e4f222' : '2px solid transparent',
                 })}
               >
-                <Icon size={18} />
+                <Icon size={16} />
                 <span>{item.label}</span>
               </NavLink>
             );
           })}
         </nav>
 
-        {/* Botón Cerrar Sesión abajo */}
+        {/* Cerrar Sesión */}
         <button onClick={cerrarSesion} style={styles.logoutBtn}>
-          <LogOut size={18} />
-          <span>Cerrar Sesión</span>
+          <LogOut size={15} />
+          <span>Cerrar sesión</span>
         </button>
       </aside>
 
-      {/* Contenido Principal */}
       <div className="main-wrapper">
         <header className="topbar">
           <span>{title}</span>
-          <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-            Ficha 3413988 — ADSO
-          </span>
+          <span style={styles.fichaTag}>FICHA-3413988</span>
         </header>
         <main className="main-content">{children}</main>
       </div>
@@ -101,16 +97,17 @@ export default function Layout({ title, children }) {
 }
 
 const styles = {
-  brand: { display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' },
-  logoCircle: { width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'rgba(120, 190, 32, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  brandTitle: { fontSize: '0.9rem', fontWeight: 700, color: '#f8fafc', lineHeight: 1.2 },
-  brandSub: { fontSize: '0.78rem', color: '#94a3b8', lineHeight: 1.2 },
-  profile: { display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.5rem 0.25rem', marginBottom: '0.75rem' },
-  avatar: { width: '42px', height: '42px', borderRadius: '50%', backgroundColor: '#334155', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '1.1rem', border: '2px solid #78be20' },
-  userName: { fontSize: '0.95rem', fontWeight: 600, color: '#f8fafc' },
-  userRole: { fontSize: '0.8rem', color: '#94a3b8' },
-  divider: { border: 'none', borderTop: '1px solid #2d343c', margin: '0.5rem 0 1rem' },
-  nav: { display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: 1 },
-  navItem: { display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.7rem 0.9rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.92rem', transition: 'background 0.15s ease' },
-  logoutBtn: { marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.7rem 0.9rem', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.12)', color: '#fca5a5', border: 'none', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 500 },
+  brand: { display: 'flex', alignItems: 'center', gap: '10px', padding: '4px 6px', marginBottom: '16px' },
+  logoBox: { width: '30px', height: '30px', borderRadius: '6px', backgroundColor: '#e4f222', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  brandTitle: { fontSize: '14px', fontWeight: 500, color: '#ffffff', letterSpacing: '-0.011em', lineHeight: 1.2 },
+  brandSub: { fontSize: '12px', color: '#62666d', lineHeight: 1.2 },
+  profile: { display: 'flex', alignItems: 'center', gap: '10px', padding: '8px', borderRadius: '6px', backgroundColor: '#161718', border: '1px solid #23252a', marginBottom: '12px' },
+  avatar: { width: '30px', height: '30px', borderRadius: '9999px', backgroundColor: '#23252a', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 500, fontSize: '13px', flexShrink: 0 },
+  userName: { fontSize: '13px', fontWeight: 500, color: '#e5e5e6', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  userRole: { fontSize: '11px', color: '#8a8f98' },
+  divider: { border: 'none', borderTop: '1px solid #23252a', margin: '4px 0 12px' },
+  nav: { display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 },
+  navItem: { display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 10px', borderRadius: '6px', textDecoration: 'none', fontSize: '13px', fontWeight: 400, transition: 'all 0.12s ease' },
+  logoutBtn: { marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', borderRadius: '6px', background: 'transparent', color: '#8a8f98', border: '1px solid #23252a', cursor: 'pointer', fontSize: '13px', fontWeight: 400 },
+  fichaTag: { fontFamily: "var(--font-berkeley-mono)", fontSize: '12px', color: '#8a8f98', backgroundColor: 'rgba(255,255,255,0.04)', padding: '3px 8px', borderRadius: '4px', border: '1px solid #23252a' },
 };

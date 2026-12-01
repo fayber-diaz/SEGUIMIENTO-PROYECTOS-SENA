@@ -67,7 +67,7 @@ export default function AsistenteIA() {
         ],
       });
       setGenerando(false);
-    }, 500);
+    }, 450);
   };
 
   const handleGuardarEnKanban = async () => {
@@ -104,27 +104,26 @@ export default function AsistenteIA() {
   return (
     <Layout title="Asistente IA">
       <div style={styles.headerBlock}>
-        <h1 style={styles.pageTitle}>Asistente IA (Generador de Historias de Usuario)</h1>
+        <h1 style={styles.pageTitle}>Asistente IA</h1>
         <p style={styles.pageSub}>
-          Ficha 3413988 — Generación de historias de usuario y requerimientos técnicos asistido por IA.
+          Ficha 3413988 — Generador de historias de usuario y requerimientos técnicos.
         </p>
       </div>
 
       {error && (
         <div style={styles.errorBanner}>
-          <AlertCircle size={18} />
+          <AlertCircle size={16} />
           <span>{error}</span>
         </div>
       )}
       {mensaje && (
         <div style={styles.successBanner}>
-          <CheckCircle2 size={18} />
+          <CheckCircle2 size={16} />
           <span>{mensaje}</span>
         </div>
       )}
 
       <div style={styles.grid}>
-        {/* Columna izquierda: Entrada */}
         <div style={styles.leftCol}>
           <select
             value={proyectoId}
@@ -155,47 +154,40 @@ export default function AsistenteIA() {
             onClick={generarHistoria}
             disabled={generando}
             className="btn-green"
-            style={{ width: '100%', justifyContent: 'center', padding: '0.8rem' }}
+            style={{ width: '100%', justifyContent: 'center' }}
           >
-            <Sparkles size={18} />
+            <Sparkles size={16} />
             <span>{generando ? 'Generando...' : 'Generar con IA'}</span>
           </button>
         </div>
 
-        {/* Columna derecha: Resultado */}
         <div className="panel" style={styles.resultPanel}>
-          <h2 style={styles.panelTitle}>Resultado Generado</h2>
+          <h2 style={styles.panelTitle}>Resultado generado</h2>
 
           {!resultado ? (
             <p style={styles.muted}>
-              Escribe una idea a la izquierda y presiona <strong>"Generar con IA"</strong> para crear una Historia de Usuario lista para tu Kanban.
+              Escribe una idea a la izquierda y presiona "Generar con IA" para crear una Historia de Usuario lista para tu Kanban.
             </p>
           ) : (
             <>
               <div style={styles.resultBox}>
-                <div style={{ fontWeight: 700, fontSize: '1.05rem', color: '#f8fafc', marginBottom: '0.35rem' }}>
-                  Historia de Usuario: {resultado.codigo} — {resultado.titulo}
+                <div style={styles.storyHeader}>
+                  <span style={styles.monoCode}>{resultado.codigo}</span>
+                  <span style={styles.priorityBadge}>{resultado.prioridad}</span>
                 </div>
-                <div style={{ marginBottom: '0.85rem', fontSize: '0.88rem' }}>
-                  Prioridad:{' '}
-                  <span style={{ color: '#ef4444', fontWeight: 700 }}>
-                    {resultado.prioridad}
-                  </span>
-                </div>
+                <div style={styles.storyTitle}>{resultado.titulo}</div>
 
                 <p style={styles.storyLine}>
-                  <strong>Como:</strong> {resultado.como}
+                  <span style={styles.storyKey}>Como:</span> {resultado.como}
                 </p>
                 <p style={styles.storyLine}>
-                  <strong>Quiero:</strong> {resultado.quiero}
+                  <span style={styles.storyKey}>Quiero:</span> {resultado.quiero}
                 </p>
                 <p style={styles.storyLine}>
-                  <strong>Para:</strong> {resultado.para}
+                  <span style={styles.storyKey}>Para:</span> {resultado.para}
                 </p>
 
-                <div style={{ marginTop: '1rem', fontWeight: 600, color: '#f8fafc', marginBottom: '0.4rem' }}>
-                  Criterios de Aceptación:
-                </div>
+                <div style={styles.criteriaTitle}>Criterios de aceptación</div>
                 <ul style={styles.criteriaList}>
                   {resultado.criterios.map((c, idx) => (
                     <li key={idx}>{c}</li>
@@ -207,18 +199,18 @@ export default function AsistenteIA() {
                 <button
                   onClick={handleGuardarEnKanban}
                   disabled={guardando}
-                  className="btn-green"
+                  className="btn-orange"
                 >
-                  <PlusSquare size={16} />
+                  <PlusSquare size={15} />
                   <span>{guardando ? 'Guardando...' : 'Guardar en Kanban'}</span>
                 </button>
                 <button onClick={generarHistoria} className="btn-outline">
-                  <RefreshCw size={15} />
+                  <RefreshCw size={14} />
                   <span>Regenerar</span>
                 </button>
                 <button onClick={handleCopiar} className="btn-outline">
-                  <Copy size={15} />
-                  <span>Copiar texto</span>
+                  <Copy size={14} />
+                  <span>Copiar</span>
                 </button>
               </div>
             </>
@@ -230,21 +222,27 @@ export default function AsistenteIA() {
 }
 
 const styles = {
-  headerBlock: { marginBottom: '1.5rem' },
-  pageTitle: { fontSize: '1.75rem', fontWeight: 700, color: '#f8fafc', marginBottom: '0.25rem' },
-  pageSub: { color: '#94a3b8', fontSize: '0.92rem' },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem', alignItems: 'start' },
-  leftCol: { display: 'flex', flexDirection: 'column', gap: '0.85rem' },
-  select: { background: '#161e29', color: '#f8fafc', border: '1px solid #2a3441', padding: '0.75rem 1rem', borderRadius: '8px', fontSize: '0.95rem', fontWeight: 500 },
-  label: { fontSize: '1rem', fontWeight: 600, color: '#f8fafc', marginTop: '0.25rem' },
-  textarea: { width: '100%', padding: '0.9rem', borderRadius: '8px', border: '1px solid #2a3441', background: '#161e29', color: '#f8fafc', fontFamily: 'inherit', fontSize: '0.92rem', lineHeight: 1.5, resize: 'vertical' },
-  resultPanel: { display: 'flex', flexDirection: 'column', gap: '1rem' },
-  panelTitle: { fontSize: '1.15rem', fontWeight: 600, color: '#f8fafc', margin: 0 },
-  resultBox: { background: '#0f1722', border: '1px solid #2a3441', borderRadius: '8px', padding: '1.15rem', fontSize: '0.9rem', color: '#cbd5e1', lineHeight: 1.5 },
-  storyLine: { margin: '0.35rem 0' },
-  criteriaList: { paddingLeft: '1.2rem', display: 'flex', flexDirection: 'column', gap: '0.35rem', color: '#cbd5e1' },
-  actionRow: { display: 'flex', flexWrap: 'wrap', gap: '0.65rem' },
-  muted: { color: '#94a3b8', fontSize: '0.92rem', lineHeight: 1.5 },
-  errorBanner: { display: 'flex', alignItems: 'center', gap: '0.6rem', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #ef4444', color: '#fecaca', padding: '0.8rem 1rem', borderRadius: '8px', marginBottom: '1.25rem', fontSize: '0.9rem' },
-  successBanner: { display: 'flex', alignItems: 'center', gap: '0.6rem', background: 'rgba(120, 190, 32, 0.15)', border: '1px solid #78be20', color: '#d9f99d', padding: '0.8rem 1rem', borderRadius: '8px', marginBottom: '1.25rem', fontSize: '0.9rem' },
+  headerBlock: { marginBottom: '24px' },
+  pageTitle: { fontSize: '28px', fontWeight: 500, color: '#ffffff', letterSpacing: '-0.022em', marginBottom: '4px' },
+  pageSub: { color: '#8a8f98', fontSize: '14px' },
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', alignItems: 'start' },
+  leftCol: { display: 'flex', flexDirection: 'column', gap: '12px' },
+  select: { backgroundColor: '#0f1011', color: '#d0d6e0', border: '1px solid #23252a', padding: '10px 12px', borderRadius: '6px', fontSize: '14px' },
+  label: { fontSize: '13px', fontWeight: 500, color: '#d0d6e0', marginTop: '4px' },
+  textarea: { width: '100%', padding: '12px 14px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)', color: '#d0d6e0', fontSize: '14px', lineHeight: 1.55, resize: 'vertical' },
+  resultPanel: { display: 'flex', flexDirection: 'column', gap: '14px' },
+  panelTitle: { fontSize: '16px', fontWeight: 500, color: '#ffffff', margin: 0 },
+  resultBox: { backgroundColor: '#161718', border: '1px solid #23252a', borderRadius: '8px', padding: '16px', fontSize: '13px', color: '#d0d6e0', lineHeight: 1.55 },
+  storyHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' },
+  monoCode: { fontFamily: 'var(--font-berkeley-mono)', fontSize: '12px', color: '#8a8f98' },
+  priorityBadge: { backgroundColor: 'rgba(235, 87, 87, 0.14)', color: '#f8a5a5', fontSize: '11px', padding: '1px 6px', borderRadius: '4px' },
+  storyTitle: { fontSize: '15px', fontWeight: 500, color: '#ffffff', marginBottom: '12px' },
+  storyLine: { margin: '4px 0', color: '#d0d6e0' },
+  storyKey: { color: '#8a8f98' },
+  criteriaTitle: { marginTop: '14px', marginBottom: '6px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.04em', color: '#8a8f98' },
+  criteriaList: { paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px', color: '#d0d6e0' },
+  actionRow: { display: 'flex', flexWrap: 'wrap', gap: '8px' },
+  muted: { color: '#62666d', fontSize: '14px', lineHeight: 1.5 },
+  errorBanner: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(235, 87, 87, 0.12)', border: '1px solid rgba(235, 87, 87, 0.35)', color: '#f8a5a5', padding: '10px 14px', borderRadius: '6px', marginBottom: '16px', fontSize: '13px' },
+  successBanner: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(39, 166, 68, 0.12)', border: '1px solid rgba(39, 166, 68, 0.35)', color: '#86efac', padding: '10px 14px', borderRadius: '6px', marginBottom: '16px', fontSize: '13px' },
 };
