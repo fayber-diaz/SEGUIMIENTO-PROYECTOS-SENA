@@ -10,7 +10,8 @@
   --color-mist: #d0d6e0;
   --color-bone: #e5e5e6;
   --color-paper: #ffffff;
-  --color-acid-lime: #e4f222;
+  --color-sena-green: #39a900;
+  --color-sena-green-hover: #2e8a00;
   --color-pulse-green: #27a644;
   --color-coral-red: #eb5757;
   --color-signal-teal: #02b8cc;
@@ -31,7 +32,7 @@
   /* Shadows */
   --shadow-sm: rgba(0, 0, 0, 0.4) 0px 2px 4px 0px;
   --shadow-subtle: rgb(35, 37, 42) 0px 0px 0px 1px inset;
-  --shadow-cta: rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) 0px 3px 2px 0px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px, rgba(0, 0, 0, 0.08) 0px 0px 1px 0px;
+  --shadow-cta: rgba(57, 169, 0, 0.25) 0px 4px 14px 0px;
 }
 
 * {
@@ -66,7 +67,9 @@ h1, h2, h3, h4 {
 
 .sidebar {
   width: 248px;
-  background-color: var(--color-carbon);
+  background-color: rgba(15, 16, 17, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-right: 1px solid var(--color-graphite);
   display: flex;
   flex-direction: column;
@@ -85,11 +88,20 @@ h1, h2, h3, h4 {
   flex-direction: column;
   min-height: 100vh;
   background-color: var(--color-void);
+  background-image:
+    linear-gradient(rgba(8, 9, 10, 0.55), rgba(8, 9, 10, 0.72)),
+    url('/bg-dashboard.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 
 .topbar {
   height: 56px;
-  background-color: var(--color-void);
+  background-color: rgba(8, 9, 10, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-graphite);
   display: flex;
   align-items: center;
@@ -98,6 +110,9 @@ h1, h2, h3, h4 {
   font-size: 14px;
   font-weight: 500;
   color: var(--color-paper);
+  position: sticky;
+  top: 0;
+  z-index: 15;
 }
 
 .main-content {
@@ -107,15 +122,15 @@ h1, h2, h3, h4 {
   margin: 0 auto;
 }
 
-/* Acción Principal (Acid Lime — única acción cromática) */
+/* Acción Principal (Verde Institucional SENA) */
 .btn-green {
-  background-color: var(--color-acid-lime);
-  color: var(--color-void);
+  background-color: var(--color-sena-green);
+  color: var(--color-paper);
   border: none;
-  padding: 9px 16px;
+  padding: 10px 16px;
   border-radius: var(--radius-md);
   font-family: var(--font-inter-variable);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
   letter-spacing: -0.011em;
   cursor: pointer;
@@ -123,10 +138,13 @@ h1, h2, h3, h4 {
   align-items: center;
   gap: 8px;
   box-shadow: var(--shadow-cta);
-  transition: opacity 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
 }
 .btn-green:hover {
-  opacity: 0.9;
+  background-color: var(--color-sena-green-hover);
+}
+.btn-green:active {
+  transform: scale(0.99);
 }
 
 /* Acción Secundaria (Neutral Ghost/Surface) */
@@ -172,7 +190,7 @@ h1, h2, h3, h4 {
   color: var(--color-paper);
 }
 
-/* Tarjetas KPI — Carbon + borde hairline Graphite */
+/* Tarjetas KPI — Carbon translúcido + efecto cristal */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -181,7 +199,10 @@ h1, h2, h3, h4 {
 }
 
 .kpi-card {
-  background-color: var(--color-carbon);
+  background-color: rgba(15, 16, 17, 0.74);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: var(--shadow-subtle);
   border-radius: var(--radius-cards);
   padding: 20px 24px;
@@ -189,14 +210,25 @@ h1, h2, h3, h4 {
   flex-direction: column;
   justify-content: space-between;
   min-height: 116px;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-card:hover {
+  border-color: rgba(57, 169, 0, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(57, 169, 0, 0.15);
+  transform: translateY(-2px);
 }
 
 /* Paneles principales */
 .panel {
-  background-color: var(--color-carbon);
+  background-color: rgba(15, 16, 17, 0.74);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: var(--shadow-subtle);
   border-radius: var(--radius-cards);
   padding: 24px;
+  overflow-x: auto;
 }
 
 /* Tablas minimalistas */
@@ -224,15 +256,23 @@ h1, h2, h3, h4 {
   color: var(--color-mist);
 }
 
+.data-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.data-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
 .data-table tr:last-child td {
   border-bottom: none;
 }
 
 /* Badges estilo Linear (4px radius) */
 .badge-green {
-  background-color: rgba(39, 166, 68, 0.14);
-  color: #4ade80;
-  border: 1px solid rgba(39, 166, 68, 0.3);
+  background-color: rgba(57, 169, 0, 0.14);
+  color: #5cd624;
+  border: 1px solid rgba(57, 169, 0, 0.35);
   padding: 2px 8px;
   border-radius: var(--radius-badges);
   font-size: 12px;
@@ -246,5 +286,78 @@ input, textarea, select {
 }
 input:focus, textarea:focus, select:focus {
   outline: none;
-  border-color: var(--color-mist) !important;
+  border-color: var(--color-sena-green) !important;
+}
+
+/* =========================================
+   DISEÑO RESPONSIVO (MÓVIL Y TABLET)
+   ========================================= */
+.mobile-menu-btn,
+.sidebar-close-btn {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--color-graphite);
+  color: var(--color-paper);
+  border-radius: var(--radius-md);
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sidebar-overlay {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 40;
+    width: 260px;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.7);
+  }
+
+  .sidebar-overlay.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(2px);
+    z-index: 30;
+  }
+
+  .mobile-menu-btn,
+  .sidebar-close-btn {
+    display: inline-flex;
+  }
+
+  .main-wrapper {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .topbar {
+    padding: 0 16px;
+    gap: 12px;
+  }
+
+  .main-content {
+    padding: 20px 16px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .data-table {
+    min-width: 600px;
+  }
 }
