@@ -16,6 +16,7 @@ app.use('/api/equipos', require('./routes/equipoRoutes'));
 app.use('/api/proyectos', require('./routes/proyectoRoutes'));
 app.use('/api/tareas', require('./routes/tareaRoutes'));
 app.use('/api/evidencias', require('./routes/evidenciaRoutes'));
+app.use('/api/ia', require('./routes/iaRoutes'));
 
 // Ruta de prueba general
 app.get('/', (req, res) => {

@@ -7,14 +7,15 @@ import {
   X,
   CheckCircle2,
   AlertCircle,
+  FolderKanban,
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import { apiRequest } from '../services/api';
 
 const COLUMNAS = [
-  { id: 'Por Hacer', label: 'POR HACER' },
-  { id: 'En Proceso', label: 'EN PROCESO' },
-  { id: 'Finalizado', label: 'FINALIZADO' },
+  { id: 'Por Hacer', label: 'POR HACER', dot: '#9ca3af' },
+  { id: 'En Proceso', label: 'EN PROCESO', dot: '#f59e0b' },
+  { id: 'Finalizado', label: 'FINALIZADO', dot: '#39a900' },
 ];
 
 export default function Kanban() {
@@ -140,31 +141,36 @@ export default function Kanban() {
     }
   };
 
+  const totalTareas = tareas.length;
+  const totalFinalizadas = tareas.filter((t) => t.estado === 'Finalizado').length;
+  const porcentajeAvance =
+    totalTareas > 0 ? Math.round((totalFinalizadas / totalTareas) * 100) : 0;
+
+  const getBadgeStyle = (estado) => {
+    if (estado === 'Finalizado') return styles.badgeDone;
+    if (estado === 'En Proceso') return styles.badgeProgress;
+    return styles.badgeTodo;
+  };
+
+  const getBadgeLabel = (estado) => {
+    if (estado === 'Finalizado') return 'Finalizada';
+    if (estado === 'En Proceso') return 'En curso';
+    return 'Pendiente';
+  };
+
   return (
     <Layout title="Tablero Kanban">
-      <div style={styles.headerBlock}>
-        <h1 style={styles.pageTitle}>Tablero Kanban</h1>
-        <p style={styles.pageSub}>
-          Ficha 3413988 — Gestión visual de tareas y actividades.
-        </p>
-      </div>
-
-      <div style={styles.toolbar}>
-        <select
-          value={proyectoId}
-          onChange={(e) => navigate(`/proyecto/${e.target.value}`)}
-          style={styles.projectSelect}
-        >
-          {proyectos.length === 0 ? (
-            <option value={proyectoId}>Proyecto #{proyectoId}</option>
-          ) : (
-            proyectos.map((p) => (
-              <option key={p.id} value={p.id}>
-                Proyecto: {p.titulo}
-              </option>
-            ))
-          )}
-        </select>
+      <div style={styles.headerRow}>
+        <div>
+          <div style={styles.headerBadge}>
+            <FolderKanban size={13} color="#5cd624" />
+            <span>Seguimiento Ágil · Ficha 3413988</span>
+          </div>
+          <h1 style={styles.pageTitle}>Tablero Kanban</h1>
+          <p style={styles.pageSub}>
+            Organiza entregas, cambia estados y adjunta evidencias por actividad.
+          </p>
+        </div>
 
         <button onClick={() => setMostrarModalTarea(true)} className="btn-green">
           <Plus size={16} />
@@ -172,15 +178,54 @@ export default function Kanban() {
         </button>
       </div>
 
+      {/* Barra de selector de proyecto + progreso */}
+      <div style={styles.toolbarPanel}>
+        <div style={styles.selectorWrap}>
+          <label style={styles.toolbarLabel}>Proyecto activo</label>
+          <select
+            value={proyectoId}
+            onChange={(e) => navigate(`/proyecto/${e.target.value}`)}
+            style={styles.projectSelect}
+          >
+            {proyectos.length === 0 ? (
+              <option value={proyectoId}>Proyecto #{proyectoId}</option>
+            ) : (
+              proyectos.map((p) => (
+                <option key={p.id} value={p.id}>
+                  PRJ-{p.id} · {p.titulo}
+                </option>
+              ))
+            )}
+          </select>
+        </div>
+
+        <div style={styles.progressWrap}>
+          <div style={styles.progressMeta}>
+            <span>Avance del proyecto</span>
+            <span style={styles.progressPercent}>
+              {totalFinalizadas}/{totalTareas} ({porcentajeAvance}%)
+            </span>
+          </div>
+          <div style={styles.progressTrack}>
+            <div
+              style={{
+                ...styles.progressFill,
+                width: `${porcentajeAvance}%`,
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
       {error && (
         <div style={styles.errorBanner}>
-          <AlertCircle size={16} />
+          <AlertCircle size={16} style={{ flexShrink: 0 }} />
           <span>{error}</span>
         </div>
       )}
       {mensaje && (
         <div style={styles.successBanner}>
-          <CheckCircle2 size={16} />
+          <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
           <span>{mensaje}</span>
         </div>
       )}
@@ -194,26 +239,29 @@ export default function Kanban() {
             return (
               <div key={col.id} style={styles.column}>
                 <div style={styles.columnHeader}>
-                  <span style={styles.columnTitle}>{col.label}</span>
+                  <div style={styles.columnTitleGroup}>
+                    <span
+                      style={{
+                        ...styles.columnDot,
+                        backgroundColor: col.dot,
+                        boxShadow: `0 0 8px ${col.dot}`,
+                      }}
+                    />
+                    <span style={styles.columnTitle}>{col.label}</span>
+                  </div>
                   <span style={styles.countBadge}>{tareasCol.length}</span>
                 </div>
 
                 <div style={styles.cardList}>
                   {tareasCol.length === 0 ? (
-                    <div style={styles.emptyCol}>Sin tareas</div>
+                    <div style={styles.emptyCol}>Sin tareas en esta columna</div>
                   ) : (
                     tareasCol.map((tarea) => (
                       <div key={tarea.id} style={styles.taskCard}>
                         <div style={styles.cardTop}>
                           <span style={styles.taskId}>TSK-{tarea.id}</span>
-                          <span
-                            style={
-                              col.id === 'Finalizado'
-                                ? styles.badgeDone
-                                : styles.badgeActive
-                            }
-                          >
-                            {col.id === 'Finalizado' ? 'Finalizada' : 'Activa'}
+                          <span style={getBadgeStyle(col.id)}>
+                            {getBadgeLabel(col.id)}
                           </span>
                         </div>
 
@@ -264,7 +312,7 @@ export default function Kanban() {
                           <button
                             onClick={() => setTareaEvidencia(tarea)}
                             className="btn-outline"
-                            style={{ padding: '4px 10px', fontSize: '12px' }}
+                            style={{ padding: '5px 10px', fontSize: '12px' }}
                           >
                             <Paperclip size={12} />
                             <span>Evidencia</span>
@@ -282,10 +330,18 @@ export default function Kanban() {
 
       {/* Modal Crear Tarea */}
       {mostrarModalTarea && (
-        <div style={styles.modalOverlay}>
-          <div style={styles.modal}>
+        <div
+          style={styles.modalOverlay}
+          onClick={() => setMostrarModalTarea(false)}
+        >
+          <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div style={styles.modalHeader}>
-              <h3 style={{ fontSize: '16px', fontWeight: 500 }}>Nueva tarea</h3>
+              <div>
+                <h3 style={{ fontSize: '16px', fontWeight: 600 }}>Nueva tarea</h3>
+                <p style={{ fontSize: '12px', color: '#8a8f98', marginTop: '2px' }}>
+                  Se agregará en la columna "Por Hacer".
+                </p>
+              </div>
               <button
                 onClick={() => setMostrarModalTarea(false)}
                 style={styles.closeBtn}
@@ -310,7 +366,7 @@ export default function Kanban() {
                 value={descripcion}
                 onChange={(e) => setDescripcion(e.target.value)}
                 rows={3}
-                style={styles.input}
+                style={{ ...styles.input, resize: 'vertical' }}
               />
 
               <label style={styles.label}>Fecha límite</label>
@@ -340,10 +396,18 @@ export default function Kanban() {
 
       {/* Modal Subir Evidencia */}
       {tareaEvidencia && (
-        <div style={styles.modalOverlay}>
-          <div style={styles.modal}>
+        <div
+          style={styles.modalOverlay}
+          onClick={() => setTareaEvidencia(null)}
+        >
+          <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div style={styles.modalHeader}>
-              <h3 style={{ fontSize: '16px', fontWeight: 500 }}>Adjuntar evidencia</h3>
+              <div>
+                <h3 style={{ fontSize: '16px', fontWeight: 600 }}>Adjuntar evidencia</h3>
+                <p style={{ fontSize: '12px', color: '#8a8f98', marginTop: '2px' }}>
+                  Tarea: <span style={{ color: '#ffffff' }}>{tareaEvidencia.titulo}</span>
+                </p>
+              </div>
               <button
                 onClick={() => setTareaEvidencia(null)}
                 style={styles.closeBtn}
@@ -351,9 +415,6 @@ export default function Kanban() {
                 <X size={18} />
               </button>
             </div>
-            <p style={{ color: '#8a8f98', fontSize: '13px', marginBottom: '16px' }}>
-              Tarea: <span style={{ color: '#ffffff' }}>{tareaEvidencia.titulo}</span>
-            </p>
             <form onSubmit={handleGuardarEvidencia} style={styles.form}>
               <label style={styles.label}>Tipo de archivo</label>
               <select
@@ -398,42 +459,359 @@ export default function Kanban() {
 }
 
 const styles = {
-  headerBlock: { marginBottom: '20px' },
-  pageTitle: { fontSize: '28px', fontWeight: 500, color: '#ffffff', letterSpacing: '-0.022em', marginBottom: '4px' },
-  pageSub: { color: '#8a8f98', fontSize: '14px' },
-  toolbar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '24px' },
-  projectSelect: { backgroundColor: '#0f1011', color: '#d0d6e0', border: '1px solid #23252a', padding: '8px 12px', borderRadius: '6px', fontSize: '14px', minWidth: '260px' },
-  errorBanner: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(235, 87, 87, 0.12)', border: '1px solid rgba(235, 87, 87, 0.35)', color: '#f8a5a5', padding: '10px 14px', borderRadius: '6px', marginBottom: '16px', fontSize: '13px' },
-  successBanner: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(39, 166, 68, 0.12)', border: '1px solid rgba(39, 166, 68, 0.35)', color: '#86efac', padding: '10px 14px', borderRadius: '6px', marginBottom: '16px', fontSize: '13px' },
-  board: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px', alignItems: 'start' },
-  column: { backgroundColor: '#0f1011', boxShadow: 'rgb(35, 37, 42) 0px 0px 0px 1px inset', borderRadius: '12px', padding: '16px', minHeight: '420px' },
-  columnHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid #23252a' },
-  columnTitle: { fontSize: '12px', fontWeight: 500, letterSpacing: '0.05em', color: '#8a8f98' },
-  countBadge: { fontFamily: 'var(--font-berkeley-mono)', backgroundColor: 'rgba(255,255,255,0.05)', color: '#d0d6e0', fontSize: '11px', padding: '2px 7px', borderRadius: '4px' },
-  cardList: { display: 'flex', flexDirection: 'column', gap: '10px' },
-  emptyCol: { color: '#62666d', fontSize: '13px', textAlign: 'center', padding: '32px 0' },
-  taskCard: { backgroundColor: '#161718', border: '1px solid #23252a', borderRadius: '8px', padding: '14px' },
-  cardTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' },
-  taskId: { fontFamily: 'var(--font-berkeley-mono)', fontSize: '11px', color: '#62666d' },
-  badgeActive: { backgroundColor: 'rgba(99, 102, 241, 0.14)', color: '#a5b4fc', fontSize: '11px', padding: '1px 6px', borderRadius: '4px' },
-  badgeDone: { backgroundColor: 'rgba(39, 166, 68, 0.14)', color: '#4ade80', fontSize: '11px', padding: '1px 6px', borderRadius: '4px' },
-  taskTitle: { margin: '0 0 6px', fontSize: '14px', fontWeight: 500, color: '#ffffff', lineHeight: 1.35 },
-  taskDesc: { color: '#8a8f98', fontSize: '13px', lineHeight: 1.45, marginBottom: '12px' },
-  metaRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', fontSize: '12px', color: '#8a8f98' },
+  headerRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    flexWrap: 'wrap',
+    gap: '16px',
+    marginBottom: '22px',
+  },
+  headerBadge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '4px 10px',
+    borderRadius: '9999px',
+    backgroundColor: 'rgba(57, 169, 0, 0.12)',
+    border: '1px solid rgba(57, 169, 0, 0.28)',
+    color: '#a3e635',
+    fontSize: '12px',
+    fontWeight: 500,
+    marginBottom: '10px',
+  },
+  pageTitle: {
+    fontSize: '28px',
+    fontWeight: 600,
+    color: '#ffffff',
+    letterSpacing: '-0.024em',
+    marginBottom: '4px',
+  },
+  pageSub: { color: '#9ca3af', fontSize: '14px' },
+  toolbarPanel: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: '16px',
+    padding: '16px 20px',
+    borderRadius: '12px',
+    backgroundColor: 'rgba(15, 16, 17, 0.74)',
+    backdropFilter: 'blur(10px)',
+    WebkitBackdropFilter: 'blur(10px)',
+    border: '1px solid rgba(255, 255, 255, 0.06)',
+    marginBottom: '22px',
+  },
+  selectorWrap: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '6px',
+    flex: '1 1 240px',
+    maxWidth: '360px',
+  },
+  toolbarLabel: {
+    fontSize: '11px',
+    textTransform: 'uppercase',
+    letterSpacing: '0.05em',
+    color: '#8a8f98',
+  },
+  projectSelect: {
+    width: '100%',
+    backgroundColor: '#161718',
+    color: '#ffffff',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    padding: '9px 12px',
+    borderRadius: '6px',
+    fontSize: '14px',
+  },
+  progressWrap: {
+    flex: '1 1 220px',
+    maxWidth: '320px',
+  },
+  progressMeta: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    fontSize: '12px',
+    color: '#9ca3af',
+    marginBottom: '8px',
+  },
+  progressPercent: {
+    fontFamily: 'var(--font-berkeley-mono)',
+    color: '#5cd624',
+    fontWeight: 600,
+  },
+  progressTrack: {
+    width: '100%',
+    height: '8px',
+    borderRadius: '9999px',
+    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: '9999px',
+    backgroundColor: '#39a900',
+    boxShadow: '0 0 10px rgba(57, 169, 0, 0.5)',
+    transition: 'width 0.3s ease',
+  },
+  errorBanner: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    backgroundColor: 'rgba(235, 87, 87, 0.12)',
+    border: '1px solid rgba(235, 87, 87, 0.35)',
+    color: '#f8a5a5',
+    padding: '10px 14px',
+    borderRadius: '8px',
+    marginBottom: '16px',
+    fontSize: '13px',
+  },
+  successBanner: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    backgroundColor: 'rgba(57, 169, 0, 0.14)',
+    border: '1px solid rgba(57, 169, 0, 0.38)',
+    color: '#86efac',
+    padding: '10px 14px',
+    borderRadius: '8px',
+    marginBottom: '16px',
+    fontSize: '13px',
+  },
+  board: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))',
+    gap: '16px',
+    alignItems: 'start',
+  },
+  column: {
+    backgroundColor: 'rgba(15, 16, 17, 0.72)',
+    backdropFilter: 'blur(10px)',
+    WebkitBackdropFilter: 'blur(10px)',
+    border: '1px solid rgba(255, 255, 255, 0.06)',
+    borderRadius: '12px',
+    padding: '16px',
+    minHeight: '420px',
+  },
+  columnHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '14px',
+    paddingBottom: '12px',
+    borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
+  },
+  columnTitleGroup: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+  },
+  columnDot: {
+    width: '8px',
+    height: '8px',
+    borderRadius: '9999px',
+  },
+  columnTitle: {
+    fontSize: '12px',
+    fontWeight: 600,
+    letterSpacing: '0.06em',
+    color: '#e5e5e6',
+  },
+  countBadge: {
+    fontFamily: 'var(--font-berkeley-mono)',
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    border: '1px solid rgba(255, 255, 255, 0.08)',
+    color: '#d0d6e0',
+    fontSize: '11px',
+    padding: '2px 8px',
+    borderRadius: '6px',
+  },
+  cardList: { display: 'flex', flexDirection: 'column', gap: '12px' },
+  emptyCol: {
+    color: '#6b7280',
+    fontSize: '13px',
+    textAlign: 'center',
+    padding: '36px 12px',
+    border: '1px dashed rgba(255, 255, 255, 0.08)',
+    borderRadius: '8px',
+  },
+  taskCard: {
+    backgroundColor: 'rgba(22, 23, 24, 0.88)',
+    border: '1px solid rgba(255, 255, 255, 0.07)',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
+    borderRadius: '10px',
+    padding: '14px',
+  },
+  cardTop: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '8px',
+  },
+  taskId: {
+    fontFamily: 'var(--font-berkeley-mono)',
+    fontSize: '11px',
+    color: '#9ca3af',
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    padding: '2px 6px',
+    borderRadius: '4px',
+  },
+  badgeTodo: {
+    backgroundColor: 'rgba(156, 163, 175, 0.14)',
+    color: '#d1d5db',
+    border: '1px solid rgba(156, 163, 175, 0.25)',
+    fontSize: '11px',
+    padding: '2px 7px',
+    borderRadius: '4px',
+  },
+  badgeProgress: {
+    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    color: '#fbbf24',
+    border: '1px solid rgba(245, 158, 11, 0.3)',
+    fontSize: '11px',
+    padding: '2px 7px',
+    borderRadius: '4px',
+  },
+  badgeDone: {
+    backgroundColor: 'rgba(57, 169, 0, 0.15)',
+    color: '#5cd624',
+    border: '1px solid rgba(57, 169, 0, 0.35)',
+    fontSize: '11px',
+    padding: '2px 7px',
+    borderRadius: '4px',
+  },
+  taskTitle: {
+    margin: '0 0 6px',
+    fontSize: '14px',
+    fontWeight: 600,
+    color: '#ffffff',
+    lineHeight: 1.35,
+  },
+  taskDesc: {
+    color: '#9ca3af',
+    fontSize: '13px',
+    lineHeight: 1.45,
+    marginBottom: '12px',
+  },
+  metaRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '10px',
+    fontSize: '12px',
+    color: '#9ca3af',
+    gap: '8px',
+  },
   userMini: { display: 'flex', alignItems: 'center', gap: '6px' },
-  miniAvatar: { width: '20px', height: '20px', borderRadius: '9999px', backgroundColor: '#23252a', color: '#e5e5e6', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 500 },
-  dateTag: { fontFamily: 'var(--font-berkeley-mono)', display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#62666d', fontSize: '11px' },
-  evidenciaTag: { display: 'inline-flex', alignItems: 'center', gap: '5px', backgroundColor: 'rgba(39, 166, 68, 0.12)', color: '#4ade80', fontSize: '11px', padding: '2px 7px', borderRadius: '4px', marginBottom: '10px' },
-  cardActions: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', paddingTop: '10px', borderTop: '1px solid #23252a' },
-  stateSelect: { backgroundColor: '#0f1011', color: '#d0d6e0', border: '1px solid #23252a', padding: '4px 8px', borderRadius: '6px', fontSize: '12px' },
-  muted: { color: '#62666d' },
-  modalOverlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(8, 9, 10, 0.8)', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '16px', zIndex: 50 },
-  modal: { backgroundColor: '#0f1011', boxShadow: 'rgb(35, 37, 42) 0px 0px 0px 1px inset', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '420px' },
-  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' },
-  closeBtn: { background: 'transparent', border: 'none', color: '#8a8f98', cursor: 'pointer' },
+  miniAvatar: {
+    width: '22px',
+    height: '22px',
+    borderRadius: '9999px',
+    backgroundColor: 'rgba(57, 169, 0, 0.15)',
+    border: '1px solid rgba(57, 169, 0, 0.4)',
+    color: '#5cd624',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: '10px',
+    fontWeight: 600,
+  },
+  dateTag: {
+    fontFamily: 'var(--font-berkeley-mono)',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '4px',
+    color: '#9ca3af',
+    fontSize: '11px',
+  },
+  evidenciaTag: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '5px',
+    backgroundColor: 'rgba(57, 169, 0, 0.12)',
+    border: '1px solid rgba(57, 169, 0, 0.28)',
+    color: '#5cd624',
+    fontSize: '11px',
+    padding: '3px 8px',
+    borderRadius: '5px',
+    marginBottom: '10px',
+  },
+  cardActions: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: '8px',
+    paddingTop: '10px',
+    borderTop: '1px solid rgba(255, 255, 255, 0.07)',
+  },
+  stateSelect: {
+    backgroundColor: '#0f1011',
+    color: '#e5e5e6',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    padding: '5px 8px',
+    borderRadius: '6px',
+    fontSize: '12px',
+  },
+  muted: { color: '#8a8f98' },
+  modalOverlay: {
+    position: 'fixed',
+    inset: 0,
+    backgroundColor: 'rgba(8, 9, 10, 0.78)',
+    backdropFilter: 'blur(6px)',
+    WebkitBackdropFilter: 'blur(6px)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: '16px',
+    zIndex: 50,
+  },
+  modal: {
+    backgroundColor: 'rgba(15, 16, 17, 0.94)',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.65)',
+    borderRadius: '14px',
+    padding: '24px',
+    width: '100%',
+    maxWidth: '430px',
+  },
+  modalHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: '18px',
+  },
+  closeBtn: {
+    background: 'transparent',
+    border: 'none',
+    color: '#8a8f98',
+    cursor: 'pointer',
+    padding: '4px',
+  },
   form: { display: 'flex', flexDirection: 'column', gap: '10px' },
-  label: { fontSize: '12px', color: '#8a8f98' },
-  input: { width: '100%', padding: '10px 12px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)', color: '#d0d6e0', fontSize: '14px' },
-  selectModal: { width: '100%', padding: '10px 12px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.08)', backgroundColor: '#161718', color: '#d0d6e0', fontSize: '14px' },
-  modalFooter: { display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' },
+  label: { fontSize: '12px', color: '#9ca3af', fontWeight: 500 },
+  input: {
+    width: '100%',
+    padding: '10px 12px',
+    borderRadius: '6px',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    color: '#ffffff',
+    fontSize: '14px',
+  },
+  selectModal: {
+    width: '100%',
+    padding: '10px 12px',
+    borderRadius: '6px',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#161718',
+    color: '#ffffff',
+    fontSize: '14px',
+  },
+  modalFooter: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: '8px',
+    marginTop: '12px',
+  },
 };

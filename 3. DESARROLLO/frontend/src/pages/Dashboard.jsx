@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   X,
   AlertCircle,
+  FolderKanban,
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import { apiRequest } from '../services/api';
@@ -25,6 +26,8 @@ export default function Dashboard() {
   const [creando, setCreando] = useState(false);
 
   const navigate = useNavigate();
+  const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+  const primerNombre = (usuario.nombre || 'Usuario').split(' ')[0];
 
   const cargarDatos = async () => {
     setError('');
@@ -82,9 +85,15 @@ export default function Dashboard() {
     <Layout title="Dashboard">
       <div style={styles.headerRow}>
         <div>
+          <div style={styles.welcomeBadge}>
+            <span style={styles.statusDot} />
+            <span>
+              Hola, {primerNombre} · {usuario.rol || 'Aprendiz'}
+            </span>
+          </div>
           <h1 style={styles.pageTitle}>Gestión de Ficha 3413988</h1>
           <p style={styles.pageSub}>
-            Panel general de seguimiento y evaluación de proyectos.
+            Panel general de seguimiento, tableros y evaluación de proyectos ADSO.
           </p>
         </div>
 
@@ -96,7 +105,7 @@ export default function Dashboard() {
 
       {error && (
         <div style={styles.errorBanner}>
-          <AlertCircle size={16} />
+          <AlertCircle size={16} style={{ flexShrink: 0 }} />
           <span>{error}</span>
         </div>
       )}
@@ -106,39 +115,64 @@ export default function Dashboard() {
         <div className="kpi-card">
           <div style={styles.kpiTop}>
             <span style={styles.kpiLabel}>Total Aprendices</span>
-            <Users size={16} color="#8a8f98" />
+            <div style={styles.kpiIconGreen}>
+              <Users size={16} color="#5cd624" />
+            </div>
           </div>
           <div style={styles.kpiValue}>30</div>
+          <span style={styles.kpiHint}>Activos en la ficha 3413988</span>
         </div>
 
         <div className="kpi-card">
           <div style={styles.kpiTop}>
             <span style={styles.kpiLabel}>Proyectos Activos</span>
-            <Briefcase size={16} color="#8a8f98" />
+            <div style={styles.kpiIconGreen}>
+              <Briefcase size={16} color="#5cd624" />
+            </div>
           </div>
           <div style={styles.kpiValue}>{proyectos.length}</div>
+          <span style={styles.kpiHint}>En desarrollo y seguimiento</span>
         </div>
 
         <div className="kpi-card">
           <div style={styles.kpiTop}>
             <span style={styles.kpiLabel}>Entregas Pendientes</span>
-            <AlertTriangle size={16} color="#8a8f98" />
+            <div style={tareasPendientes > 0 ? styles.kpiIconAmber : styles.kpiIconNeutral}>
+              <AlertTriangle
+                size={16}
+                color={tareasPendientes > 0 ? '#f59e0b' : '#8a8f98'}
+              />
+            </div>
           </div>
           <div style={styles.kpiValue}>{tareasPendientes}</div>
+          <span style={styles.kpiHint}>
+            {tareasPendientes > 0 ? 'Tareas abiertas por cerrar' : 'Todo al día sin pendientes'}
+          </span>
         </div>
       </div>
 
       {/* Tabla de Proyectos */}
       <section className="panel">
         <div style={styles.panelHeader}>
-          <h2 style={styles.panelTitle}>Equipos y Proyectos Activos</h2>
-          <span style={styles.countMeta}>{proyectos.length} registros</span>
+          <div style={styles.panelTitleGroup}>
+            <FolderKanban size={17} color="#5cd624" />
+            <h2 style={styles.panelTitle}>Equipos y Proyectos Activos</h2>
+          </div>
+          <span style={styles.countMeta}>
+            {proyectos.length} {proyectos.length === 1 ? 'registro' : 'registros'}
+          </span>
         </div>
 
         {cargando ? (
           <p style={styles.muted}>Cargando proyectos desde PostgreSQL...</p>
         ) : proyectos.length === 0 ? (
-          <p style={styles.muted}>No hay proyectos registrados todavía.</p>
+          <div style={styles.emptyState}>
+            <p style={styles.muted}>No hay proyectos registrados todavía.</p>
+            <button onClick={() => setMostrarModal(true)} className="btn-outline" style={{ marginTop: '12px' }}>
+              <Plus size={14} />
+              <span>Crear el primer proyecto</span>
+            </button>
+          </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table className="data-table">
@@ -154,11 +188,13 @@ export default function Dashboard() {
               <tbody>
                 {proyectos.map((proyecto) => (
                   <tr key={proyecto.id}>
-                    <td style={styles.monoId}>PRJ-{proyecto.id}</td>
+                    <td>
+                      <span style={styles.monoId}>PRJ-{proyecto.id}</span>
+                    </td>
                     <td style={{ fontWeight: 500, color: '#ffffff' }}>
                       {proyecto.titulo}
                     </td>
-                    <td style={{ color: '#8a8f98' }}>
+                    <td style={{ color: '#9ca3af', maxWidth: '340px' }}>
                       {proyecto.descripcion || 'Sin descripción registrada'}
                     </td>
                     <td>
@@ -174,10 +210,10 @@ export default function Dashboard() {
                           <ArrowUpRight size={14} />
                         </button>
                         <button
-                          onClick={() => navigate('/asistente-ia')}
-                          className="btn-outline"
+                          onClick={() => navigate('/asistente-ia', { state: { proyecto } })}
+                          style={styles.aiBtn}
                         >
-                          <Sparkles size={13} />
+                          <Sparkles size={13} color="#5cd624" />
                           <span>Reporte IA</span>
                         </button>
                       </div>
@@ -192,10 +228,18 @@ export default function Dashboard() {
 
       {/* Modal Nuevo Proyecto */}
       {mostrarModal && (
-        <div style={styles.modalOverlay}>
-          <div style={styles.modal}>
+        <div
+          style={styles.modalOverlay}
+          onClick={() => setMostrarModal(false)}
+        >
+          <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div style={styles.modalHeader}>
-              <h3 style={{ fontSize: '16px', fontWeight: 500 }}>Nuevo proyecto</h3>
+              <div>
+                <h3 style={{ fontSize: '16px', fontWeight: 600 }}>Nuevo proyecto</h3>
+                <p style={{ fontSize: '12px', color: '#8a8f98', marginTop: '2px' }}>
+                  Se registrará en la ficha 3413988.
+                </p>
+              </div>
               <button onClick={() => setMostrarModal(false)} style={styles.closeBtn}>
                 <X size={18} />
               </button>
@@ -214,11 +258,11 @@ export default function Dashboard() {
 
               <label style={styles.label}>Descripción</label>
               <textarea
-                placeholder="Descripción breve del proyecto..."
+                placeholder="Descripción breve del alcance del proyecto..."
                 value={descripcion}
                 onChange={(e) => setDescripcion(e.target.value)}
                 rows={3}
-                style={styles.input}
+                style={{ ...styles.input, resize: 'vertical' }}
               />
 
               <div style={styles.modalFooter}>
@@ -242,24 +286,197 @@ export default function Dashboard() {
 }
 
 const styles = {
-  headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '28px' },
-  pageTitle: { fontSize: '28px', fontWeight: 500, color: '#ffffff', letterSpacing: '-0.022em', marginBottom: '4px' },
-  pageSub: { color: '#8a8f98', fontSize: '14px' },
+  headerRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    flexWrap: 'wrap',
+    gap: '16px',
+    marginBottom: '28px',
+  },
+  welcomeBadge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '8px',
+    padding: '4px 10px',
+    borderRadius: '9999px',
+    backgroundColor: 'rgba(57, 169, 0, 0.12)',
+    border: '1px solid rgba(57, 169, 0, 0.28)',
+    color: '#a3e635',
+    fontSize: '12px',
+    fontWeight: 500,
+    marginBottom: '10px',
+  },
+  statusDot: {
+    width: '6px',
+    height: '6px',
+    borderRadius: '9999px',
+    backgroundColor: '#39a900',
+    boxShadow: '0 0 8px #39a900',
+  },
+  pageTitle: {
+    fontSize: '28px',
+    fontWeight: 600,
+    color: '#ffffff',
+    letterSpacing: '-0.024em',
+    marginBottom: '4px',
+  },
+  pageSub: { color: '#9ca3af', fontSize: '14px' },
   kpiTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-  kpiLabel: { color: '#8a8f98', fontSize: '13px', fontWeight: 400 },
-  kpiValue: { fontSize: '32px', fontWeight: 500, color: '#ffffff', letterSpacing: '-0.022em', marginTop: '12px' },
-  panelHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' },
-  panelTitle: { fontSize: '16px', fontWeight: 500, color: '#ffffff' },
-  countMeta: { fontFamily: 'var(--font-berkeley-mono)', fontSize: '12px', color: '#62666d' },
-  monoId: { fontFamily: 'var(--font-berkeley-mono)', fontSize: '12px', color: '#8a8f98' },
-  errorBanner: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(235, 87, 87, 0.12)', border: '1px solid rgba(235, 87, 87, 0.35)', color: '#f8a5a5', padding: '10px 14px', borderRadius: '6px', marginBottom: '20px', fontSize: '13px' },
-  muted: { color: '#62666d', fontSize: '14px', marginTop: '12px' },
-  modalOverlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(8, 9, 10, 0.8)', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '16px', zIndex: 50 },
-  modal: { backgroundColor: '#0f1011', boxShadow: 'rgb(35, 37, 42) 0px 0px 0px 1px inset', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '420px' },
-  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' },
-  closeBtn: { background: 'transparent', border: 'none', color: '#8a8f98', cursor: 'pointer' },
+  kpiLabel: { color: '#9ca3af', fontSize: '13px', fontWeight: 500 },
+  kpiIconGreen: {
+    width: '32px',
+    height: '32px',
+    borderRadius: '8px',
+    backgroundColor: 'rgba(57, 169, 0, 0.12)',
+    border: '1px solid rgba(57, 169, 0, 0.28)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kpiIconAmber: {
+    width: '32px',
+    height: '32px',
+    borderRadius: '8px',
+    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    border: '1px solid rgba(245, 158, 11, 0.3)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kpiIconNeutral: {
+    width: '32px',
+    height: '32px',
+    borderRadius: '8px',
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    border: '1px solid rgba(255, 255, 255, 0.08)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kpiValue: {
+    fontSize: '34px',
+    fontWeight: 600,
+    color: '#ffffff',
+    letterSpacing: '-0.03em',
+    marginTop: '12px',
+    lineHeight: 1.1,
+  },
+  kpiHint: {
+    fontSize: '12px',
+    color: '#6b7280',
+    marginTop: '6px',
+  },
+  panelHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '10px',
+    gap: '12px',
+  },
+  panelTitleGroup: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+  },
+  panelTitle: { fontSize: '16px', fontWeight: 600, color: '#ffffff' },
+  countMeta: {
+    fontFamily: 'var(--font-berkeley-mono)',
+    fontSize: '12px',
+    color: '#9ca3af',
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    border: '1px solid rgba(255, 255, 255, 0.08)',
+    padding: '3px 8px',
+    borderRadius: '6px',
+  },
+  monoId: {
+    fontFamily: 'var(--font-berkeley-mono)',
+    fontSize: '12px',
+    color: '#d0d6e0',
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    border: '1px solid rgba(255, 255, 255, 0.08)',
+    padding: '3px 7px',
+    borderRadius: '5px',
+    display: 'inline-block',
+  },
+  aiBtn: {
+    backgroundColor: 'rgba(57, 169, 0, 0.08)',
+    color: '#d0d6e0',
+    border: '1px solid rgba(57, 169, 0, 0.28)',
+    padding: '8px 12px',
+    borderRadius: '6px',
+    fontFamily: 'var(--font-inter-variable)',
+    fontWeight: 500,
+    fontSize: '13px',
+    cursor: 'pointer',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    transition: 'all 0.15s ease',
+  },
+  errorBanner: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    backgroundColor: 'rgba(235, 87, 87, 0.12)',
+    border: '1px solid rgba(235, 87, 87, 0.35)',
+    color: '#f8a5a5',
+    padding: '10px 14px',
+    borderRadius: '8px',
+    marginBottom: '20px',
+    fontSize: '13px',
+  },
+  emptyState: { textAlign: 'center', padding: '24px 0' },
+  muted: { color: '#8a8f98', fontSize: '14px', marginTop: '12px' },
+  modalOverlay: {
+    position: 'fixed',
+    inset: 0,
+    backgroundColor: 'rgba(8, 9, 10, 0.78)',
+    backdropFilter: 'blur(6px)',
+    WebkitBackdropFilter: 'blur(6px)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: '16px',
+    zIndex: 50,
+  },
+  modal: {
+    backgroundColor: 'rgba(15, 16, 17, 0.94)',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.65)',
+    borderRadius: '14px',
+    padding: '24px',
+    width: '100%',
+    maxWidth: '430px',
+  },
+  modalHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: '18px',
+  },
+  closeBtn: {
+    background: 'transparent',
+    border: 'none',
+    color: '#8a8f98',
+    cursor: 'pointer',
+    padding: '4px',
+  },
   form: { display: 'flex', flexDirection: 'column', gap: '10px' },
-  label: { fontSize: '12px', color: '#8a8f98' },
-  input: { width: '100%', padding: '10px 12px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)', color: '#d0d6e0', fontSize: '14px' },
-  modalFooter: { display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' },
+  label: { fontSize: '12px', color: '#9ca3af', fontWeight: 500 },
+  input: {
+    width: '100%',
+    padding: '10px 12px',
+    borderRadius: '6px',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    color: '#ffffff',
+    fontSize: '14px',
+  },
+  modalFooter: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: '8px',
+    marginTop: '12px',
+  },
 };
