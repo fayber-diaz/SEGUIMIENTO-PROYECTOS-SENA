@@ -2,12 +2,13 @@ const pool = require('../config/db');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
-// Asegura que existan las columnas de recuperación en PostgreSQL (Docker y Neon)
-const ensureResetColumns = async () => {
+// Asegura que existan las columnas de recuperación y foto de perfil en PostgreSQL
+const ensureUserColumns = async () => {
     await pool.query(`
         ALTER TABLE usuarios
         ADD COLUMN IF NOT EXISTS reset_code VARCHAR(10),
-        ADD COLUMN IF NOT EXISTS reset_code_expires TIMESTAMP;
+        ADD COLUMN IF NOT EXISTS reset_code_expires TIMESTAMP,
+        ADD COLUMN IF NOT EXISTS foto_perfil TEXT;
     `);
 };
 
@@ -62,6 +63,8 @@ const register = async (req, res) => {
     }
 
     try {
+        await ensureUserColumns();
+
         const userExists = await pool.query('SELECT id FROM usuarios WHERE correo = $1', [correoLimpio]);
         if (userExists.rows.length > 0) {
             return res.status(400).json({ error: 'El correo ya está registrado.' });
@@ -73,7 +76,7 @@ const register = async (req, res) => {
         const result = await pool.query(
             `INSERT INTO usuarios (nombre, correo, password, rol, equipo_id)
              VALUES ($1, $2, $3, $4, $5)
-             RETURNING id, nombre, correo, rol, equipo_id`,
+             RETURNING id, nombre, correo, rol, equipo_id, foto_perfil`,
             [nombre.trim(), correoLimpio, hashedPassword, rol, equipo_id || null]
         );
 
@@ -98,6 +101,8 @@ const login = async (req, res) => {
     const correoLimpio = correo.trim().toLowerCase();
 
     try {
+        await ensureUserColumns();
+
         const result = await pool.query('SELECT * FROM usuarios WHERE correo = $1', [correoLimpio]);
         if (result.rows.length === 0) {
             return res.status(401).json({ error: 'Credenciales inválidas.' });
@@ -123,12 +128,90 @@ const login = async (req, res) => {
                 nombre: usuario.nombre,
                 correo: usuario.correo,
                 rol: usuario.rol,
-                equipo_id: usuario.equipo_id
+                equipo_id: usuario.equipo_id,
+                foto_perfil: usuario.foto_perfil || null
             }
         });
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Error al iniciar sesión.' });
+    }
+};
+
+// Actualizar perfil y foto de perfil (Aprendiz e Instructor)
+const updateProfile = async (req, res) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ error: 'Sesión no válida. Inicia sesión nuevamente.' });
+    }
+
+    let decoded;
+    try {
+        decoded = jwt.verify(authHeader.split(' ')[1], process.env.JWT_SECRET);
+    } catch {
+        return res.status(401).json({ error: 'Tu sesión ha expirado. Inicia sesión nuevamente.' });
+    }
+
+    const { nombre, correo, foto_perfil } = req.body;
+
+    if (!nombre || nombre.trim().length < 2) {
+        return res.status(400).json({ error: 'El nombre debe tener al menos 2 caracteres.' });
+    }
+
+    if (!correo || !correo.includes('@')) {
+        return res.status(400).json({ error: 'Ingresa un correo electrónico válido.' });
+    }
+
+    if (foto_perfil !== undefined && foto_perfil !== null) {
+        const esImagenValida =
+            typeof foto_perfil === 'string' &&
+            (foto_perfil.startsWith('data:image/') ||
+                foto_perfil.startsWith('http://') ||
+                foto_perfil.startsWith('https://'));
+
+        if (!esImagenValida) {
+            return res.status(400).json({ error: 'El formato de la foto de perfil no es válido.' });
+        }
+
+        if (foto_perfil.length > 1500000) {
+            return res.status(400).json({ error: 'La imagen es demasiado pesada. Elige una más ligera.' });
+        }
+    }
+
+    const correoLimpio = correo.trim().toLowerCase();
+
+    try {
+        await ensureUserColumns();
+
+        const duplicado = await pool.query(
+            'SELECT id FROM usuarios WHERE correo = $1 AND id <> $2',
+            [correoLimpio, decoded.id]
+        );
+        if (duplicado.rows.length > 0) {
+            return res.status(400).json({ error: 'Ese correo ya está en uso por otra cuenta.' });
+        }
+
+        const result = await pool.query(
+            `UPDATE usuarios
+             SET nombre = $1,
+                 correo = $2,
+                 foto_perfil = $3
+             WHERE id = $4
+             RETURNING id, nombre, correo, rol, equipo_id, foto_perfil`,
+            [nombre.trim(), correoLimpio, foto_perfil || null, decoded.id]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'Usuario no encontrado.' });
+        }
+
+        res.json({
+            mensaje: 'Perfil actualizado correctamente.',
+            usuario: result.rows[0]
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Error al actualizar el perfil.' });
     }
 };
 
@@ -143,7 +226,7 @@ const forgotPassword = async (req, res) => {
     const correoLimpio = correo.trim().toLowerCase();
 
     try {
-        await ensureResetColumns();
+        await ensureUserColumns();
 
         const result = await pool.query('SELECT id FROM usuarios WHERE correo = $1', [correoLimpio]);
         if (result.rows.length === 0) {
@@ -185,7 +268,7 @@ const resetPassword = async (req, res) => {
     const correoLimpio = correo.trim().toLowerCase();
 
     try {
-        await ensureResetColumns();
+        await ensureUserColumns();
 
         const result = await pool.query(
             'SELECT id, reset_code, reset_code_expires FROM usuarios WHERE correo = $1',
@@ -209,7 +292,6 @@ const resetPassword = async (req, res) => {
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(nuevaPassword, salt);
 
-        // Guarda nueva contraseña y limpia el código para que no se pueda reutilizar
         await pool.query(
             'UPDATE usuarios SET password = $1, reset_code = NULL, reset_code_expires = NULL WHERE id = $2',
             [hashedPassword, usuario.id]
@@ -222,4 +304,4 @@ const resetPassword = async (req, res) => {
     }
 };
 
-module.exports = { register, login, forgotPassword, resetPassword };
+module.exports = { register, login, updateProfile, forgotPassword, resetPassword };
