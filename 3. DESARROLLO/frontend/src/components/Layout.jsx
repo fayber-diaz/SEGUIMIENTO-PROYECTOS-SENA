@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -8,15 +8,28 @@ import {
   Sparkles,
   Settings,
   LogOut,
-  GraduationCap,
   Menu,
   X,
 } from 'lucide-react';
 
 export default function Layout({ title, children }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [usuario, setUsuario] = useState(() =>
+    JSON.parse(localStorage.getItem('usuario') || '{}')
+  );
   const navigate = useNavigate();
-  const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+
+  useEffect(() => {
+    const refrescarUsuario = () => {
+      setUsuario(JSON.parse(localStorage.getItem('usuario') || '{}'));
+    };
+    window.addEventListener('usuarioActualizado', refrescarUsuario);
+    window.addEventListener('storage', refrescarUsuario);
+    return () => {
+      window.removeEventListener('usuarioActualizado', refrescarUsuario);
+      window.removeEventListener('storage', refrescarUsuario);
+    };
+  }, []);
 
   const menuItems = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -46,10 +59,10 @@ export default function Layout({ title, children }) {
         <div style={styles.brandHeader}>
           <div style={styles.brand}>
             <img
-  src="/logo-adso.png"
-  alt="ADSO Hub"
-  style={{ width: '34px', height: '34px', objectFit: 'contain' }}
-/>
+              src="/logo-adso.png"
+              alt="ADSO Hub"
+              style={{ width: '34px', height: '34px', objectFit: 'contain' }}
+            />
             <div>
               <div style={styles.brandTitle}>ADSO Hub</div>
               <div style={styles.brandSub}>Proyectos SENA</div>
@@ -69,7 +82,15 @@ export default function Layout({ title, children }) {
         {/* Perfil compacto */}
         <div style={styles.profile}>
           <div style={styles.avatar}>
-            {(usuario.nombre || 'U').charAt(0).toUpperCase()}
+            {usuario.foto_perfil ? (
+              <img
+                src={usuario.foto_perfil}
+                alt={usuario.nombre || 'Avatar'}
+                style={styles.avatarImg}
+              />
+            ) : (
+              (usuario.nombre || 'U').charAt(0).toUpperCase()
+            )}
           </div>
           <div style={{ overflow: 'hidden' }}>
             <div style={styles.userName}>{usuario.nombre || 'Usuario SENA'}</div>
@@ -133,22 +154,12 @@ export default function Layout({ title, children }) {
 const styles = {
   brandHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' },
   brand: { display: 'flex', alignItems: 'center', gap: '10px', padding: '4px 6px' },
-  logoBox: {
-    width: '30px',
-    height: '30px',
-    borderRadius: '7px',
-    backgroundColor: '#39a900',
-    boxShadow: '0 0 12px rgba(57, 169, 0, 0.4)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   brandTitle: { fontSize: '15px', fontWeight: 600, color: '#ffffff', letterSpacing: '-0.015em', lineHeight: 1.2 },
   brandSub: { fontSize: '12px', color: '#8a8f98', lineHeight: 1.2 },
   profile: { display: 'flex', alignItems: 'center', gap: '10px', padding: '8px', borderRadius: '6px', backgroundColor: '#161718', border: '1px solid #23252a', marginBottom: '12px' },
   avatar: {
-    width: '30px',
-    height: '30px',
+    width: '32px',
+    height: '32px',
     borderRadius: '9999px',
     backgroundColor: 'rgba(57, 169, 0, 0.15)',
     border: '1px solid rgba(57, 169, 0, 0.4)',
@@ -159,6 +170,13 @@ const styles = {
     fontWeight: 600,
     fontSize: '13px',
     flexShrink: 0,
+    overflow: 'hidden',
+  },
+  avatarImg: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    display: 'block',
   },
   userName: { fontSize: '13px', fontWeight: 500, color: '#e5e5e6', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   userRole: { fontSize: '11px', color: '#8a8f98' },
